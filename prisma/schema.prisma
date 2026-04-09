@@ -1,0 +1,233 @@
+// IEPF Tracker - Database Schema
+// Using SQLite for local dev, designed to be swappable to PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── USER & AUTH ─────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  isActive     Boolean  @default(true)
+  roleId       String
+  departmentId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  role       Role        @relation(fields: [roleId], references: [id])
+  department Department? @relation(fields: [departmentId], references: [id])
+
+  casesCreated    IepfCase[]      @relation("CaseCreator")
+  casesAssigned   IepfCase[]      @relation("CaseAssignee")
+  statusChanges   StatusHistory[]
+  attachments     Attachment[]
+  auditLogs       AuditLog[]
+  caseRemarks     CaseRemark[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  displayName String
+  description String?
+  createdAt   DateTime @default(now())
+
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  description String?
+  module      String
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  id           String @id @default(cuid())
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  code      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  users User[]
+}
+
+// ─── MASTER DATA ─────────────────────────────────────────────
+
+model MasterRequestType {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  displayName String
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  caseRequestTypes CaseRequestType[]
+}
+
+model MasterStatus {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  displayName String
+  color       String   @default("#6B7280")
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  isFinal     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  cases         IepfCase[]
+  statusHistory StatusHistory[]
+}
+
+model AppConfig {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+  label String?
+}
+
+// ─── IEPF CASE ───────────────────────────────────────────────
+
+model IepfCase {
+  id        String @id @default(cuid())
+  caseNo    String @unique
+  serialNo  Int    @unique
+
+  shareholderFirstName  String
+  shareholderMiddleName String?
+  shareholderLastName   String
+
+  joint1FirstName  String?
+  joint1MiddleName String?
+  joint1LastName   String?
+
+  joint2FirstName  String?
+  joint2MiddleName String?
+  joint2LastName   String?
+
+  folioNo       String
+  numberOfShares Int
+
+  dateOfReceipt DateTime
+
+  claimantName    String
+  claimantEmail   String?
+  claimantMobile  String?
+  claimantAddress String?
+
+  srnFormIepf5 String?
+
+  searchString String
+
+  statusId String
+  status   MasterStatus @relation(fields: [statusId], references: [id])
+
+  createdById String
+  createdBy   User   @relation("CaseCreator", fields: [createdById], references: [id])
+
+  assignedToId String?
+  assignedTo   User?  @relation("CaseAssignee", fields: [assignedToId], references: [id])
+
+  duplicateOverride       Boolean @default(false)
+  duplicateOverrideReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  requestTypes  CaseRequestType[]
+  statusHistory StatusHistory[]
+  attachments   Attachment[]
+  remarks       CaseRemark[]
+  auditLogs     AuditLog[]
+}
+
+model CaseRequestType {
+  id            String @id @default(cuid())
+  caseId        String
+  requestTypeId String
+
+  case        IepfCase          @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  requestType MasterRequestType @relation(fields: [requestTypeId], references: [id])
+
+  @@unique([caseId, requestTypeId])
+}
+
+model StatusHistory {
+  id          String   @id @default(cuid())
+  caseId      String
+  oldStatusId String?
+  newStatusId String
+  remarks     String?
+  changedById String
+  changedAt   DateTime @default(now())
+
+  case      IepfCase     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  newStatus MasterStatus @relation(fields: [newStatusId], references: [id])
+  changedBy User         @relation(fields: [changedById], references: [id])
+}
+
+model Attachment {
+  id           String   @id @default(cuid())
+  caseId       String
+  fileName     String
+  originalName String
+  fileSize     Int
+  mimeType     String
+  category     String   @default("GENERAL")
+  uploadedById String
+  uploadedAt   DateTime @default(now())
+
+  case       IepfCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  uploadedBy User     @relation(fields: [uploadedById], references: [id])
+}
+
+model CaseRemark {
+  id        String   @id @default(cuid())
+  caseId    String
+  remark    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  case IepfCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  module    String
+  caseId    String?
+  userId    String
+  oldValue  String?
+  newValue  String?
+  ipAddress String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  case IepfCase? @relation(fields: [caseId], references: [id])
+  user User      @relation(fields: [userId], references: [id])
+}
