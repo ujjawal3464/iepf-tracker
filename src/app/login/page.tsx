@@ -31,9 +31,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="card p-8">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-brand-500 rounded-lg mb-4">
-              <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-            </div>
+            <img src="/logo.png" alt="Company Logo" className="h-16 object-contain mb-4" />
             <h1 className="text-2xl font-bold text-gray-900">IEPF Tracker</h1>
             <p className="text-sm text-gray-500 mt-1">Internal Case Management System</p>
           </div>
