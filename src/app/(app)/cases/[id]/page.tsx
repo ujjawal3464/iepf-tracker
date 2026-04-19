@@ -57,6 +57,8 @@ export default function CaseDetailPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+const [showDeleteCase, setShowDeleteCase] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchCase = () => {
     fetch(`/api/cases/${params.id}`).then(r => r.json()).then(d => { setData(d); setLoading(false); });
@@ -193,6 +195,7 @@ export default function CaseDetailPage() {
           <Link href={`/cases/${params.id}/edit`} className="btn-secondary text-sm">Edit</Link>
           <button onClick={() => window.print()} className="btn-secondary text-sm">Print</button>
           <button onClick={handleExportSingle} className="btn-secondary text-sm">Export</button>
+<button onClick={() => setShowDeleteCase(true)} className="btn-danger text-sm">Delete</button>
         </div>
       </div>
 
@@ -471,6 +474,27 @@ export default function CaseDetailPage() {
                   {saving ? 'Saving...' : 'Update Status'}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+{/* Delete Case Confirmation */}
+      {showDeleteCase && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 no-print">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <h3 className="text-lg font-semibold text-red-600 mb-2">Delete Case</h3>
+            <p className="text-sm text-gray-600 mb-1">Are you sure you want to delete case <strong>{data.caseNo}</strong>?</p>
+            <p className="text-sm text-red-500 mb-4">This action cannot be undone. All attachments, remarks, and history will be permanently removed.</p>
+            <div className="flex gap-2 justify-end">
+              <button onClick={() => setShowDeleteCase(false)} className="btn-secondary text-sm">Cancel</button>
+              <button disabled={deleting} onClick={async () => {
+                setDeleting(true);
+                const res = await fetch(`/api/cases/${params.id}`, { method: 'DELETE' });
+                if (res.ok) { router.push('/cases'); }
+                else { const d = await res.json(); alert(d.error || 'Delete failed'); setDeleting(false); }
+              }} className="btn-danger text-sm">
+                {deleting ? 'Deleting...' : 'Yes, Delete Permanently'}
+              </button>
             </div>
           </div>
         </div>

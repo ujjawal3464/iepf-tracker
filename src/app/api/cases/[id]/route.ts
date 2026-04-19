@@ -95,3 +95,31 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
+
+// DELETE - Delete a case
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+  const auth = await getAuthFromRequest(request);
+  if (!auth || (auth.role !== 'ADMIN' && !auth.permissions.includes('case.delete'))) {
+    return NextResponse.json({ error: 'Unauthorized - Admin only' }, { status: 403 });
+  }
+
+  try {
+    const existing = await prisma.iepfCase.findUnique({ where: { id: params.id } });
+    if (!existing) return NextResponse.json({ error: 'Case not found' }, { status: 404 });
+
+    await prisma.iepfCase.delete({ where: { id: params.id } });
+
+    await prisma.auditLog.create({
+      data: {
+        action: 'CASE_DELETED', module: 'case', userId: auth.userId,
+        oldValue: JSON.stringify({ caseNo: existing.caseNo, folioNo: existing.folioNo }),
+        details: `Case ${existing.caseNo} deleted`,
+      },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error('Delete case error:', error);
+    return NextResponse.json({ error: error?.message || 'Delete failed' }, { status: 500 });
+  }
+}
