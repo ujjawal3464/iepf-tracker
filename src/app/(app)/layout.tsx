@@ -55,7 +55,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex bg-gray-50">
       <aside className={`${sidebarOpen ? 'w-60' : 'w-16'} bg-brand-900 text-white flex flex-col transition-all duration-200 flex-shrink-0`}>
         <div className="h-14 flex items-center px-4 border-b border-white/10">
-          {sidebarOpen && <img src="/logo.png" alt="Company Logo" className="h-8 max-w-[140px] object-contain" />}
+         {sidebarOpen && <span className="text-base font-bold tracking-wide">IEPF Tracker</span>}
           <button onClick={() => setSidebarOpen(!sidebarOpen)} className="ml-auto text-white/60 hover:text-white">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
@@ -88,9 +88,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col min-w-0">
         <header className="h-14 bg-white border-b border-gray-200 flex items-center px-6 flex-shrink-0">
           <div className="flex items-center gap-2 text-sm text-gray-500">
-            <span className="font-medium text-gray-800">
-              {visibleNav.find(n => pathname.startsWith(n.href))?.label || 'IEPF Tracker'}
-            </span>
+            <img src="/logo.png" alt="Company Logo" className="h-8 object-contain" />
           </div>
           <div className="ml-auto flex items-center gap-3 text-sm text-gray-500">
             <span>{user.department || ''}</span>
