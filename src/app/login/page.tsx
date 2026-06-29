@@ -1,4 +1,5 @@
 'use client';
+import { LOGO_SRC } from '@/components/Logo';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -31,7 +32,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="card p-8">
           <div className="text-center mb-8">
-           <img src="/logo.png" alt="Company Logo" className="h-16 object-contain mb-4 mx-auto" />
+           <img src={LOGO_SRC} alt="Company Logo" className="h-16 object-contain mb-4 mx-auto" />
             <h1 className="text-2xl font-bold text-gray-900">IEPF Tracker</h1>
             <p className="text-sm text-gray-500 mt-1">Internal Case Management System</p>
           </div>
