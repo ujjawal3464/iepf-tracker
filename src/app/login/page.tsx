@@ -32,9 +32,10 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="card p-8">
           <div className="text-center mb-8">
-           <img src={LOGO_SRC} alt="Company Logo" className="h-16 object-contain mb-4 mx-auto" />
+           <img src={LOGO_SRC} alt="IEPF Tracker" className="h-12 object-contain mb-4 mx-auto" />
             <h1 className="text-2xl font-bold text-gray-900">IEPF Tracker</h1>
             <p className="text-sm text-gray-500 mt-1">Internal Case Management System</p>
+            <p className="text-xs text-amber-700 bg-amber-50 inline-block px-2 py-0.5 rounded mt-3">Public demo with sample data. Resets on every restart.</p>
           </div>
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm">{error}</div>}
